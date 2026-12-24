@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar.jsx";
@@ -23,13 +23,19 @@ function formatDate(value) {
 
 function IncidentDetail() {
   const { id } = useParams();
+  return <IncidentDetailContent key={id} id={id} />;
+}
+
+function IncidentDetailContent({ id }) {
   const navigate = useNavigate();
   const [incident, setIncident] = useState(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  const requestId = useRef(0);
 
   const loadIncident = useCallback(async () => {
+    const currentRequestId = ++requestId.current;
     setLoading(true);
     setError("");
 
@@ -38,17 +44,24 @@ function IncidentDetail() {
       if (!response?.success || !response.data) {
         throw new Error(response?.message || "Unexpected incident response.");
       }
-      setIncident(response.data);
+      if (currentRequestId === requestId.current) {
+        setIncident(response.data);
+      }
     } catch (requestError) {
-      setError(getErrorMessage(requestError));
+      if (currentRequestId === requestId.current) {
+        setError(getErrorMessage(requestError));
+      }
     } finally {
-      setLoading(false);
+      if (currentRequestId === requestId.current) setLoading(false);
     }
   }, [id]);
 
   useEffect(() => {
     const timer = setTimeout(loadIncident, 0);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      requestId.current += 1;
+    };
   }, [loadIncident]);
 
   const handleDelete = async () => {

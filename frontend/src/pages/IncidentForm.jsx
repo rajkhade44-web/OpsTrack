@@ -29,9 +29,13 @@ function getErrorMessage(error) {
 
 function IncidentForm() {
   const { id } = useParams();
+  return <IncidentFormContent key={id || "create"} id={id} />;
+}
+
+function IncidentFormContent({ id }) {
   const navigate = useNavigate();
   const isEditing = Boolean(id);
-  const [values, setValues] = useState(INITIAL_VALUES);
+  const [values, setValues] = useState({ ...INITIAL_VALUES });
   const [loading, setLoading] = useState(isEditing);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -82,9 +86,19 @@ function IncidentForm() {
     setValidationErrors([]);
 
     try {
+      const payload = { ...values };
+      for (const field of ["assignedTo", "environment"]) {
+        const value = values[field].trim();
+        if (value) {
+          payload[field] = value;
+        } else {
+          delete payload[field];
+        }
+      }
+
       const response = isEditing
-        ? await updateIncident(id, values)
-        : await createIncident(values);
+        ? await updateIncident(id, payload)
+        : await createIncident(payload);
 
       if (!response?.success || !response.data) {
         throw new Error(response?.message || "Unexpected save response.");
@@ -139,6 +153,11 @@ function IncidentForm() {
                 <div>
                   <h2>{isEditing ? "Update incident details" : "Incident details"}</h2>
                   <p>Fields marked with * are required.</p>
+                  <p className="form-help">
+                    Assigned to and environment are optional. Leave either
+                    blank while editing to keep its existing value. When
+                    creating, blank values use the backend defaults.
+                  </p>
                 </div>
               </div>
 
