@@ -1,5 +1,4 @@
-import axiosInstance from "../../../lib/axiosInstance";
-
+import axiosInstance from "../../../lib/axiosInstance.js";
 // 1. Get all incidents with optional filters and pagination
 export const getIncidents = async (params = {}) => {
   const response = await axiosInstance.get("/incidents", {
