@@ -26,11 +26,15 @@ function Sidebar() {
             Dashboard
           </NavLink>
 
-          <div className="nav-item disabled">
+          <NavLink
+            to="/incidents"
+            className={({ isActive }) =>
+              isActive ? "nav-item active" : "nav-item"
+            }
+          >
             <span className="nav-icon">◈</span>
             Incidents
-            <span className="coming-soon">NEXT</span>
-          </div>
+          </NavLink>
         </nav>
       </div>
 

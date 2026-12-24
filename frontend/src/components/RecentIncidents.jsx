@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function formatDate(dateValue) {
   if (!dateValue) return "—";
 
@@ -69,7 +71,11 @@ function RecentIncidents({ incidents, loading, error, onRetry }) {
                 <tr key={incident._id || incident.id || index}>
                   <td>
                     <div className="incident-name">
-                      <strong>{incident.title || "Untitled incident"}</strong>
+                      <Link to={`/incidents/${incident._id}`}>
+                        <strong>
+                          {incident.title || "Untitled incident"}
+                        </strong>
+                      </Link>
                       <span>{incident.description || "No description"}</span>
                     </div>
                   </td>
